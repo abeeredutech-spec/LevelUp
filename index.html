@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=1c80e79f-5862-42ff-873f-fbe20669adb7
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LevelUp — Real-Life RPG</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: 99 102 241;
+    --accent-light: 165 180 252;
+    --accent-dark: 67 56 202;
+    --font-head: 'Silkscreen', 'VT323', monospace;
+    --font-body: 'VT323', monospace;
+    --font-arcade: 'Press Start 2P', monospace;
+  }
+  html, body { font-family: var(--font-body); }
+  html { image-rendering: pixelated; }
+  body {
+    background:
+      linear-gradient(180deg, rgba(5, 15, 25, 0.25) 0%, rgba(2, 10, 20, 0.45) 100%),
+      url('sprites/jungle-bg.svg') center/cover fixed no-repeat,
+      #0a1a2f;
+    background-attachment: fixed;
+    min-height: 100vh;
+    letter-spacing: 0.02em;
+    font-size: 18px;
+    image-rendering: pixelated;
+  }
+  img { image-rendering: pixelated; image-rendering: -moz-crisp-edges; image-rendering: crisp-edges; }
+  h1, h2, h3, .font-head { font-family: var(--font-head); letter-spacing: 0.02em; }
+  .font-arcade { font-family: var(--font-arcade); letter-spacing: 0.05em; }
+
+  .glow { box-shadow: 0 0 40px rgb(var(--accent) / 0.3), 0 0 80px rgb(var(--accent) / 0.12); }
+  .accent-text { color: rgb(var(--accent-light)); }
+  .accent-bg { background: rgb(var(--accent)); }
+  .accent-grad { background: linear-gradient(135deg, rgb(var(--accent)) 0%, rgb(var(--accent-light)) 100%); }
+  .accent-border { border-color: rgb(var(--accent) / 0.5); }
+
+  .xp-fill {
+    background: linear-gradient(90deg, #10b981 0%, rgb(var(--accent-light)) 50%, rgb(var(--accent)) 100%);
+    transition: width 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+  .xp-fill.flash::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    animation: xpBarFlash 0.8s ease;
+  }
+  @keyframes xpBarFlash {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .task-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-left: 3px solid transparent;
+  }
+  .task-card:hover { transform: translateY(-2px); border-left-color: rgb(var(--accent)); }
+  .task-complete { animation: taskDone 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  @keyframes taskDone {
+    0% { transform: scale(1) translateX(0); background: rgba(15, 23, 42, 0.5); }
+    15% { transform: scale(1.03) translateX(0); background: rgba(16, 185, 129, 0.25); border-color: #10b981; }
+    40% { transform: scale(1) translateX(20px); }
+    100% { transform: scale(0.85) translateX(400px); opacity: 0; height: 0; margin: 0; padding: 0; border-width: 0; }
+  }
+
+  .levelup-badge { animation: pulseGlow 2.5s ease infinite; }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.5); }
+    50% { box-shadow: 0 0 50px rgba(251, 191, 36, 0.95), 0 0 90px rgba(251, 191, 36, 0.4); }
+  }
+
+  .particle {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: burst 0.95s cubic-bezier(0.1, 0.4, 0.3, 1) forwards;
+    z-index: 100;
+  }
+  @keyframes burst {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    70% { opacity: 0.9; }
+    100% { transform: translate(var(--dx), calc(var(--dy) + 60px)) scale(0.4); opacity: 0; }
+  }
+
+  .xp-fly {
+    position: fixed;
+    font-family: var(--font-arcade);
+    font-size: 1rem;
+    color: rgb(var(--accent-light));
+    text-shadow: 0 0 10px rgb(var(--accent)), 0 0 20px rgb(var(--accent));
+    pointer-events: none;
+    z-index: 101;
+    font-weight: bold;
+    animation: xpFly 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes xpFly {
+    0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+    15% { transform: translate(0, -20px) scale(1.2); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0.6); opacity: 0; }
+  }
+
+  .screen-flash {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at center, rgb(var(--accent) / 0.3) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 99;
+    animation: screenFlash 0.5s ease-out forwards;
+  }
+  @keyframes screenFlash {
+    0% { opacity: 0; }
+    30% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-1px, 0, 0); }
+    20%, 80% { transform: translate3d(2px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+    40%, 60% { transform: translate3d(3px, 0, 0); }
+  }
+
+  .fade-in { animation: fadeIn 0.6s ease forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  input, select, textarea { color-scheme: dark; font-family: var(--font-body); }
+  input:focus, textarea:focus { border-color: rgb(var(--accent)) !important; box-shadow: 0 0 0 3px rgb(var(--accent) / 0.2); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, rgb(var(--accent)) 0%, rgb(var(--accent-dark)) 100%);
+    font-family: var(--font-head);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgb(var(--accent) / 0.5); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .swatch { width: 36px; height: 36px; border-radius: 10px; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: white; transform: scale(1.1); }
+
+  .count-badge {
+    font-family: var(--font-arcade);
+    font-size: 0.6rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgb(var(--accent) / 0.2);
+    border: 1px solid rgb(var(--accent) / 0.4);
+    color: rgb(var(--accent-light));
+  }
+
+  .hero-title {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 1.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    line-height: 1.1;
+    animation: titleShimmer 4s linear infinite;
+  }
+  @keyframes titleShimmer {
+    0% { background-position: 150% 0; }
+    100% { background-position: -150% 0; }
+  }
+
+  /* Fitness — fire */
+  .fx-flame {
+    background-image: linear-gradient(90deg, #dc2626 0%, #f97316 25%, #fbbf24 50%, #f97316 75%, #dc2626 100%);
+    filter: drop-shadow(0 0 18px rgba(249, 115, 22, 0.75));
+    animation-duration: 2s;
+  }
+  /* Study — arcane violet */
+  .fx-arcane {
+    background-image: linear-gradient(90deg, #7e22ce 0%, #a855f7 30%, #e9d5ff 50%, #a855f7 70%, #7e22ce 100%);
+    filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.65));
+    animation-duration: 3.6s;
+  }
+  /* Money — gold */
+  .fx-gold {
+    background-image: linear-gradient(90deg, #b45309 0%, #f59e0b 30%, #fef9c3 50%, #f59e0b 70%, #b45309 100%);
+    filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.75));
+    animation-duration: 2.6s;
+  }
+  /* Build — electric circuit */
+  .fx-circuit {
+    background-image: linear-gradient(90deg, #0e7490 0%, #06b6d4 30%, #cffafe 50%, #06b6d4 70%, #0e7490 100%);
+    filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.7));
+    animation-duration: 2.8s;
+  }
+  /* Creative — rainbow */
+  .fx-rainbow {
+    background-image: linear-gradient(90deg, #ef4444, #f97316, #fbbf24, #22c55e, #06b6d4, #a855f7, #ec4899, #ef4444);
+    background-size: 400% 100%;
+    filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.6));
+    animation-duration: 5s;
+  }
+  /* Social — rose pulse */
+  .fx-pulse {
+    background-image: linear-gradient(90deg, #be185d 0%, #ec4899 40%, #fbcfe8 55%, #ec4899 70%, #be185d 100%);
+    filter: drop-shadow(0 0 18px rgba(236, 72, 153, 0.7));
+    animation: titlePulse 2.4s ease-in-out infinite;
+  }
+  @keyframes titlePulse {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(236, 72, 153, 0.4)); background-position: 0% 0; }
+    50% { filter: drop-shadow(0 0 28px rgba(236, 72, 153, 0.95)); background-position: 100% 0; }
+  }
+  /* Habits — zen silver */
+  .fx-zen {
+    background-image: linear-gradient(90deg, #64748b 0%, #cbd5e1 40%, #f8fafc 50%, #cbd5e1 60%, #64748b 100%);
+    background-size: 200% 100%;
+    filter: drop-shadow(0 0 14px rgba(241, 245, 249, 0.5));
+    animation-duration: 7s;
+  }
+
+  /* Player name — soft shimmer, slower and subtler than title */
+  .player-name {
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 1.5rem;
+    letter-spacing: 0.03em;
+    background: linear-gradient(90deg, #e2e8f0 0%, rgb(var(--accent-light)) 50%, #e2e8f0 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 0 6px rgb(var(--accent) / 0.3));
+    animation: nameShimmer 6.5s linear infinite;
+  }
+  @keyframes nameShimmer {
+    0% { background-position: 220% 0; }
+    100% { background-position: -220% 0; }
+  }
+  .hero-deco {
+    color: rgb(var(--accent-light) / 0.5);
+    font-family: var(--font-head);
+    font-weight: 400;
+    font-size: 1.5rem;
+    letter-spacing: 0;
+    animation: decoPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes decoPulse {
+    0%, 100% { opacity: 0.3; transform: translateX(0); }
+    50% { opacity: 0.9; transform: translateX(-2px); }
+  }
+  .hero-deco.right { animation-direction: reverse; }
+
+  .streak-flame {
+    display: inline-block;
+    color: #fb923c;
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(251, 146, 60, 0.8);
+    animation: flameFlicker 1.5s ease-in-out infinite;
+  }
+  @keyframes flameFlicker {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.75; transform: scale(0.95); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* ============ COMBAT (RPG layer) ============ */
+  .combat-overlay {
+    position: fixed; inset: 0;
+    background: rgba(2, 6, 23, 0.92);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 60;
+    padding: 1rem;
+  }
+  .combat-modal {
+    background: linear-gradient(180deg, #0a0f1e 0%, #020617 100%);
+    border: 2px solid rgb(var(--accent) / 0.6);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 0 60px rgb(var(--accent) / 0.4), 0 0 120px rgb(var(--accent) / 0.2);
+  }
+  .combat-arena {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .combat-side { text-align: center; }
+  .combat-sprite {
+    width: 192px; height: 192px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    filter: drop-shadow(0 6px 16px rgb(var(--accent) / 0.5));
+    margin: 0 auto 0.5rem;
+    display: block;
+  }
+  .combat-sprite.sprite-inline { background: transparent; }
+  .combat-sprite.sprite-inline svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .combat-vs {
+    font-family: var(--font-arcade);
+    font-size: 1.25rem;
+    color: #fbbf24;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+  }
+  .combat-name {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: #e2e8f0;
+    margin-bottom: 0.4rem;
+  }
+  .combat-hp-bar {
+    height: 10px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .combat-hp-fill {
+    height: 100%;
+    transition: width 0.4s ease;
+  }
+  .combat-hp-player { background: linear-gradient(90deg, #10b981 0%, #34d399 100%); }
+  .combat-hp-boss   { background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%); }
+  .combat-hp-text {
+    font-family: var(--font-arcade);
+    font-size: 0.55rem;
+    color: #94a3b8;
+    margin-top: 0.3rem;
+  }
+  .combat-log {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+    max-height: 130px;
+    overflow-y: auto;
+    font-family: var(--font-arcade);
+    font-size: 0.65rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+    margin-bottom: 1rem;
+  }
+  .combat-log-line { margin-bottom: 0.2rem; }
+  .combat-log-line:last-child { color: #fbbf24; }
+  .combat-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .combat-btn {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    transition: all 0.15s;
+    border: 2px solid transparent;
+    cursor: pointer;
+    color: white;
+  }
+  .combat-btn:hover  { transform: translateY(-1px); }
+  .combat-btn:active { transform: translateY(0); }
+  .combat-fight  { background: linear-gradient(135deg, #dc2626, #991b1b); }
+  .combat-block  { background: linear-gradient(135deg, #0ea5e9, #075985); }
+  .combat-potion { background: linear-gradient(135deg, #10b981, #047857); }
+  .combat-run    { background: linear-gradient(135deg, #64748b, #334155); }
+  .combat-end { text-align: center; padding: 1rem; }
+  .combat-end-label {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 900;
+    color: #fbbf24;
+    margin-bottom: 1rem;
+  }
+  .combat-close {
+    background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-dark)));
+    color: white;
+    padding: 0.85rem 2.5rem;
+  }
+  .pixel-sprite { image-rendering: pixelated; image-rendering: -moz-crisp-edges; }
+  .boss-pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-family: var(--font-arcade); font-size: 0.6rem;
+    padding: 0.3rem 0.6rem; border-radius: 0.5rem;
+    background: rgba(220, 38, 38, 0.15);
+    border: 1px solid rgba(220, 38, 38, 0.4);
+    color: #fca5a5; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .boss-pill:hover { background: rgba(220, 38, 38, 0.3); transform: translateY(-1px); }
+  .combat-tip {
+    text-align: center;
+    font-family: var(--font-arcade);
+    font-size: 0.55rem;
+    color: #94a3b8;
+    margin-top: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+  .combat-continue-btn {
+    display: block;
+    margin: 0.5rem auto 0;
+    background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-dark)));
+    padding: 0.85rem 2.5rem;
+    color: white;
+  }
+  @media (max-width: 540px) {
+    .combat-sprite { width: 128px; height: 128px; }
+    .combat-modal { padding: 1rem; }
+    .combat-actions { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="text-slate-100">
+<div id="app" class="min-h-screen"></div>
+
+<script src="archetypes.js"></script>
+<script src="combat.js?v=5"></script>
+<script>
+// ============ CONSTANTS ============
+const STORAGE_KEY = 'levelup_v4';
+
+const ACCENTS = {
+  indigo: { rgb: '99 102 241', light: '165 180 252', dark: '67 56 202', name: 'Arcane' },
+  cyan:   { rgb: '14 165 233', light: '125 211 252', dark: '7 89 133', name: 'Frost' },
+  emerald:{ rgb: '16 185 129', light: '110 231 183', dark: '6 95 70', name: 'Ranger' },
+  rose:   { rgb: '244 63 94', light: '253 164 175', dark: '159 18 57', name: 'Berserker' },
+  amber:  { rgb: '245 158 11', light: '252 211 77', dark: '146 64 14', name: 'Paladin' },
+};
+
+// Title visual effect per category — maps state.category → CSS class name
+const TITLE_FX_BY_CATEGORY = {
+  fitness:  'fx-flame',
+  study:    'fx-arcane',
+  money:    'fx-gold',
+  build:    'fx-circuit',
+  creative: 'fx-rainbow',
+  social:   'fx-pulse',
+  habits:   'fx-zen',
+};
+
+const CLASS_OPTIONS = {
+  fitness: ['Warrior', 'Spartan', 'Monk', 'Ranger'],
+  study:   ['Scholar', 'Mage', 'Oracle', 'Sage'],
+  money:   ['Merchant', 'Hustler', 'Mogul', 'Rogue'],
+  build:   ['Artificer', 'Engineer', 'Smith', 'Alchemist'],
+  creative:['Bard', 'Artist', 'Virtuoso', 'Dreamer'],
+  social:  ['Diplomat', 'Herald', 'Charmer', 'Leader'],
+  habits:  ['Monk', 'Disciplined', 'Steady', 'Pilgrim'],
+};
+
+// XP needed FROM level N → N+1
+const LEVEL_THRESHOLDS = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 5000, 6200, 7600, 9200, 11000, 13000, 15200, 17600, 20200];
+
+// ============ GOAL CATEGORIES & TASK POOLS ============
+const GOAL_CATEGORIES = {
+  fitness: {
+    keywords: ['fit', 'gym', 'muscle', 'weight', 'strong', 'run', 'cardio', 'body', 'health', 'athlete', 'lose', 'abs', 'push', 'workout', 'exercise', 'yoga', 'flex'],
+    titles: ['Rookie', 'Trainee', 'Athlete', 'Warrior', 'Champion', 'Legend', 'Titan'],
+    tasks: [
+      { t: 'Do 15 pushups right now', xp: 20, tier: 1 },
+      { t: 'Walk for 20 minutes outside — no phone', xp: 30, tier: 1 },
+      { t: 'Hold a plank for 60 seconds', xp: 25, tier: 1 },
+      { t: 'Drink 2 glasses of water in the next hour', xp: 15, tier: 1 },
+      { t: 'Stretch your full body for 10 minutes', xp: 20, tier: 1 },
+      { t: '25 squats, right now, go', xp: 25, tier: 1 },
+      { t: 'Replace your next snack with a fruit', xp: 20, tier: 1 },
+      { t: 'Climb stairs for 5 minutes straight', xp: 30, tier: 2 },
+      { t: 'Sleep by 11 PM tonight', xp: 35, tier: 2 },
+      { t: '10 pull-ups (or 10 hanging holds)', xp: 40, tier: 2 },
+      { t: 'Jump rope for 3 minutes', xp: 25, tier: 2 },
+      { t: 'Do 50 jumping jacks without stopping', xp: 25, tier: 2 },
+      { t: 'Cook one meal from scratch today', xp: 35, tier: 2 },
+      { t: '20-minute no-equipment HIIT circuit', xp: 45, tier: 3 },
+      { t: 'Track every meal you eat today', xp: 30, tier: 3 },
+      { t: 'Run 2km without stopping', xp: 50, tier: 3 },
+      { t: '100 pushups across the day (any sets)', xp: 55, tier: 3 },
+      { t: 'Full-body workout, 45 minutes, no excuses', xp: 60, tier: 4 },
+      { t: 'Beat your personal best in any lift today', xp: 70, tier: 4 },
+      { t: 'Hit all macro targets with no cheat meals', xp: 65, tier: 4 },
+    ],
+  },
+  study: {
+    keywords: ['study', 'learn', 'exam', 'jee', 'neet', 'sat', 'ielts', 'school', 'college', 'read', 'book', 'course', 'understand', 'know', 'skill', 'practice'],
+    titles: ['Novice', 'Apprentice', 'Scholar', 'Sage', 'Master', 'Grandmaster', 'Oracle'],
+    tasks: [
+      { t: '30-minute focused study block — phone in another room', xp: 30, tier: 1 },
+      { t: 'Teach one concept to a wall, out loud, for 5 minutes', xp: 25, tier: 1 },
+      { t: 'Make 10 flashcards for today\'s material', xp: 25, tier: 1 },
+      { t: 'Review yesterday\'s notes for 15 minutes', xp: 20, tier: 1 },
+      { t: 'Read 10 pages of something that matters to your goal', xp: 25, tier: 1 },
+      { t: 'List 5 things you don\'t understand yet', xp: 20, tier: 1 },
+      { t: 'Watch a lecture at 1.5x — take 5 bullet notes', xp: 25, tier: 2 },
+      { t: 'Solve 5 practice problems in your weakest topic', xp: 35, tier: 2 },
+      { t: 'Explain your hardest concept in one paragraph', xp: 30, tier: 2 },
+      { t: 'Rewrite your messiest notes into clean ones', xp: 30, tier: 2 },
+      { t: 'Make a concept map of today\'s topic', xp: 30, tier: 2 },
+      { t: 'Find and fix 3 mistakes from your last test', xp: 40, tier: 3 },
+      { t: 'Do a timed mini-mock: 15 questions, 20 minutes', xp: 45, tier: 3 },
+      { t: 'Do yesterday\'s hardest problem again, from scratch', xp: 35, tier: 3 },
+      { t: 'Pomodoro: 4 x 25-minute study, 5-minute breaks', xp: 60, tier: 4 },
+      { t: 'Attempt a full past paper under exam time', xp: 80, tier: 4 },
+      { t: 'Build a one-page summary of this entire week', xp: 55, tier: 4 },
+      { t: 'Deep work: 2 hours on your weakest subject', xp: 75, tier: 4 },
+    ],
+  },
+  money: {
+    keywords: ['money', 'earn', 'business', 'freelance', 'client', 'income', 'hustle', 'sell', 'profit', 'rich', 'wealth', 'invest', 'save', 'launch', 'startup', 'company'],
+    titles: ['Hustler', 'Earner', 'Operator', 'Closer', 'Builder', 'Mogul', 'Tycoon'],
+    tasks: [
+      { t: 'Send 3 cold DMs to potential clients', xp: 40, tier: 1 },
+      { t: 'List one thing you own that you can sell online', xp: 30, tier: 1 },
+      { t: 'Research 5 competitors — note their pricing', xp: 30, tier: 1 },
+      { t: 'Track every rupee/dollar you spent this week', xp: 25, tier: 1 },
+      { t: 'Calculate your hourly rate — is it high enough?', xp: 25, tier: 1 },
+      { t: 'Write a 100-word pitch for your service', xp: 35, tier: 2 },
+      { t: 'Post one piece of content showcasing your work', xp: 45, tier: 2 },
+      { t: 'Email a past contact who might refer business', xp: 35, tier: 2 },
+      { t: 'Set your prices in writing — stick a number down', xp: 25, tier: 2 },
+      { t: 'Make a list of 20 potential leads', xp: 30, tier: 2 },
+      { t: 'Build a simple portfolio page (even if ugly)', xp: 60, tier: 3 },
+      { t: 'Finish one deliverable you\'ve been avoiding', xp: 50, tier: 3 },
+      { t: 'Ask one existing client for a testimonial', xp: 35, tier: 3 },
+      { t: 'Follow up on every unanswered DM/email', xp: 35, tier: 3 },
+      { t: 'Pitch 10 new prospects in one sitting', xp: 75, tier: 4 },
+      { t: 'Launch your product/service page publicly', xp: 100, tier: 4 },
+      { t: 'Close one deal today — no excuses', xp: 120, tier: 4 },
+    ],
+  },
+  build: {
+    keywords: ['build', 'code', 'ship', 'launch', 'app', 'product', 'project', 'website', 'make', 'create', 'program', 'develop', 'design', 'startup'],
+    titles: ['Tinkerer', 'Maker', 'Builder', 'Shipper', 'Architect', 'Innovator', 'Visionary'],
+    tasks: [
+      { t: '45 minutes of deep work on your main project', xp: 40, tier: 1 },
+      { t: 'Commit and push code today, no matter how small', xp: 20, tier: 1 },
+      { t: 'Draw your product idea on paper for 10 minutes', xp: 20, tier: 1 },
+      { t: 'Research one thing you don\'t know how to build yet', xp: 25, tier: 1 },
+      { t: 'Review your project — list top 3 priorities for tomorrow', xp: 25, tier: 1 },
+      { t: 'Write a README or project description', xp: 25, tier: 2 },
+      { t: 'Fix the most annoying bug you\'ve been ignoring', xp: 45, tier: 2 },
+      { t: 'Show your project to one person, get feedback', xp: 35, tier: 2 },
+      { t: 'Refactor one ugly function', xp: 30, tier: 2 },
+      { t: 'Delete code you don\'t use anymore', xp: 20, tier: 2 },
+      { t: 'Make your main screen look 10% better', xp: 35, tier: 2 },
+      { t: 'Write one new feature end-to-end today', xp: 50, tier: 3 },
+      { t: 'Write 3 tests for existing code', xp: 40, tier: 3 },
+      { t: 'Watch a 20-minute tutorial, then implement it', xp: 40, tier: 3 },
+      { t: 'Ship something — ANYTHING — publicly today', xp: 70, tier: 4 },
+      { t: 'Build an MVP of a sub-feature in one sitting', xp: 90, tier: 4 },
+      { t: 'Launch to 10 real users and collect feedback', xp: 110, tier: 4 },
+    ],
+  },
+  creative: {
+    keywords: ['art', 'draw', 'paint', 'music', 'write', 'poem', 'story', 'song', 'video', 'edit', 'film', 'photo', 'creative', 'design'],
+    titles: ['Dreamer', 'Sketcher', 'Artist', 'Creator', 'Virtuoso', 'Maestro', 'Icon'],
+    tasks: [
+      { t: 'Create something for 30 minutes — anything', xp: 35, tier: 1 },
+      { t: 'Study the work of one artist you admire — 15 min', xp: 25, tier: 1 },
+      { t: 'Make a mood board for your current project', xp: 25, tier: 1 },
+      { t: 'Take 10 reference photos of things you find interesting', xp: 20, tier: 1 },
+      { t: 'Spend 20 minutes doing warm-up exercises', xp: 20, tier: 1 },
+      { t: 'Organize your workspace / project files', xp: 20, tier: 1 },
+      { t: 'Give feedback to one other creator\'s work', xp: 20, tier: 2 },
+      { t: 'Write/draw/record a quick draft — don\'t perfect it', xp: 30, tier: 2 },
+      { t: 'Try one new technique you\'ve never tried', xp: 40, tier: 2 },
+      { t: 'Watch a 15-min documentary about your craft', xp: 25, tier: 2 },
+      { t: 'Teach one technique to someone else', xp: 30, tier: 2 },
+      { t: 'Share one piece of your work publicly today', xp: 50, tier: 3 },
+      { t: 'Finish one piece you abandoned', xp: 50, tier: 3 },
+      { t: 'Write 500 words / draw 1 full page / record 1 take', xp: 45, tier: 3 },
+      { t: 'Set a 25-minute timer, make, don\'t stop until it rings', xp: 35, tier: 3 },
+      { t: 'Create a finished piece start-to-end today', xp: 80, tier: 4 },
+      { t: 'Publish a collection or portfolio piece', xp: 100, tier: 4 },
+    ],
+  },
+  social: {
+    keywords: ['friend', 'social', 'connect', 'date', 'relationship', 'network', 'community', 'confidence', 'talk', 'speak', 'public', 'meet'],
+    titles: ['Observer', 'Connector', 'Communicator', 'Networker', 'Leader', 'Influencer', 'Luminary'],
+    tasks: [
+      { t: 'Text one person you haven\'t spoken to in a month', xp: 25, tier: 1 },
+      { t: 'Give a genuine compliment to someone today', xp: 20, tier: 1 },
+      { t: 'Make eye contact and smile at 5 strangers today', xp: 20, tier: 1 },
+      { t: 'Write a message of appreciation to someone', xp: 20, tier: 1 },
+      { t: 'Call (don\'t text) a friend for 10 minutes', xp: 30, tier: 2 },
+      { t: 'Ask one person about something they care about — listen', xp: 30, tier: 2 },
+      { t: 'Say no to one thing that drains you', xp: 30, tier: 2 },
+      { t: 'Ask for help with something — anything', xp: 25, tier: 2 },
+      { t: 'Record yourself speaking for 2 minutes, watch it back', xp: 25, tier: 2 },
+      { t: 'Start a conversation with a stranger (be safe)', xp: 40, tier: 3 },
+      { t: 'Introduce two people who should know each other', xp: 35, tier: 3 },
+      { t: 'Say yes to one thing you\'d normally avoid', xp: 40, tier: 3 },
+      { t: 'Join one new community (Discord, local club, etc.)', xp: 35, tier: 3 },
+      { t: 'Share one real thought/opinion publicly', xp: 40, tier: 3 },
+      { t: 'Attend one social gathering or online event', xp: 55, tier: 4 },
+      { t: 'Host something — dinner, call, meetup, livestream', xp: 75, tier: 4 },
+      { t: 'Speak publicly (even online) for 10+ minutes', xp: 90, tier: 4 },
+    ],
+  },
+  habits: {
+    keywords: ['habit', 'routine', 'discipline', 'focus', 'productive', 'procrastinate', 'wake', 'sleep', 'meditate', 'journal', 'mindful', 'self', 'better'],
+    titles: ['Starter', 'Steady', 'Consistent', 'Disciplined', 'Unshakeable', 'Master', 'Ascended'],
+    tasks: [
+      { t: 'Make your bed within 5 minutes of waking up', xp: 15, tier: 1 },
+      { t: 'Journal for 5 minutes — what\'s on your mind?', xp: 20, tier: 1 },
+      { t: 'Drink water first thing — before anything else', xp: 15, tier: 1 },
+      { t: 'Write down 3 things you\'re grateful for', xp: 15, tier: 1 },
+      { t: 'Say "later" out loud to one distraction', xp: 15, tier: 1 },
+      { t: 'Clean one small area of your space', xp: 20, tier: 1 },
+      { t: 'Meditate / sit in silence for 10 minutes', xp: 25, tier: 2 },
+      { t: 'Plan tomorrow\'s top 3 priorities before bed', xp: 20, tier: 2 },
+      { t: 'Wake up without snoozing tomorrow — set it now', xp: 25, tier: 2 },
+      { t: 'Take a 10-minute walk without any input (no phone/music)', xp: 25, tier: 2 },
+      { t: 'Put your phone in another room for 1 hour', xp: 30, tier: 2 },
+      { t: 'Review your week — 10 minutes of honest reflection', xp: 30, tier: 3 },
+      { t: 'Set a 30-minute "no distraction" timer, work', xp: 30, tier: 3 },
+      { t: 'No social media before noon tomorrow', xp: 40, tier: 3 },
+      { t: 'Finish ONE thing you\'ve been procrastinating', xp: 50, tier: 3 },
+      { t: 'Full digital-free hour, present with yourself', xp: 55, tier: 4 },
+      { t: '24 hours no social media, journal how it felt', xp: 90, tier: 4 },
+    ],
+  },
+};
+
+// ============ STATE MANAGEMENT ============
+let state = loadState();
+let audioCtx = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // Migrate: ensure settings + daily fields exist
+      if (!parsed.settings) parsed.settings = { accent: 'indigo', soundOn: true, heroClass: null };
+      if (!parsed.dailyDate) parsed.dailyDate = null;
+      if (!parsed.tasksForToday) parsed.tasksForToday = [];
+      if (!parsed.completedTodayXp) parsed.completedTodayXp = 0;
+      if (!parsed.completedToday) parsed.completedToday = 0;
+      if (parsed.streak === undefined) parsed.streak = 0;
+      if (parsed.lastCompletedDate === undefined) parsed.lastCompletedDate = null;
+      if (parsed.bossIndex === undefined) parsed.bossIndex = 0;
+      if (parsed.geminiKey === undefined) parsed.geminiKey = '';
+      if (parsed.combat === undefined) parsed.combat = null;
+      return parsed;
+    }
+  } catch (e) {}
+  return null;
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function resetState() { localStorage.removeItem(STORAGE_KEY); state = null; render(); }
+
+// ============ UTILITIES ============
+function cryptoId() { return Math.random().toString(36).slice(2, 10); }
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;  // local date, matches msUntilMidnight() local rollover
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Number of days since the journey started (always ≥ 1)
+function daysActive() {
+  if (!state?.created) return 1;
+  const start = new Date(state.created);
+  start.setHours(0, 0, 0, 0);
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.floor((now - start) / 86400000) + 1;
+}
+
+// Update streak on first task completion of the day
+function bumpStreak() {
+  const today = todayStr();
+  if (state.lastCompletedDate === today) return;  // already counted today
+  if (!state.lastCompletedDate) {
+    state.streak = 1;
+  } else {
+    const prev = new Date(state.lastCompletedDate);
+    const now = new Date(today);
+    const diff = Math.round((now - prev) / 86400000);
+    state.streak = diff === 1 ? (state.streak || 0) + 1 : 1;
+  }
+  state.lastCompletedDate = today;
+}
+
+function msUntilMidnight() {
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  return midnight - now;
+}
+
+function formatCountdown(ms) {
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return `${h}h ${m}m`;
+}
+
+// ============ GOAL / LEVELS / DAILY CAP ============
+// Match goal to an archetype using word-boundary keyword scoring
+function matchArchetype(goal) {
+  const g = goal.toLowerCase();
+  let best = null, bestScore = 0;
+  for (const arc of (window.GOAL_ARCHETYPES || [])) {
+    let score = 0;
+    for (const [kw, weight] of Object.entries(arc.keywords)) {
+      const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Letter-boundary lookaround — allows digits adjacent (so "5kg" matches "kg") but not letters
+      const pattern = new RegExp(`(?<![a-z])${escaped}(?![a-z])`, 'i');
+      if (pattern.test(g)) score += weight;
+    }
+    if (score > bestScore) { bestScore = score; best = arc; }
+  }
+  return bestScore > 0 ? best : null;
+}
+
+function classifyGoal(goal) {
+  const matched = matchArchetype(goal);
+  if (matched) return matched.category;
+  // Fallback: category-level keywords
+  const g = goal.toLowerCase();
+  let best = 'habits', max = 0;
+  for (const [cat, data] of Object.entries(GOAL_CATEGORIES)) {
+    const score = data.keywords.filter(k => g.includes(k)).length;
+    if (score > max) { max = score; best = cat; }
+  }
+  return best;
+}
+
+function levelFromXp(xp) {
+  for (let i = LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
+    if (xp >= LEVEL_THRESHOLDS[i]) return i + 1;
+  }
+  return 1;
+}
+function xpForLevel(level) { return LEVEL_THRESHOLDS[level - 1] || 0; }
+function xpForNextLevel(level) { return LEVEL_THRESHOLDS[level] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + 3000; }
+function titleForLevel(category, level) {
+  // Prefer AI-generated level titles if available
+  if (state?.plan?.levelTitles?.[level - 1]) return state.plan.levelTitles[level - 1];
+  const titles = GOAL_CATEGORIES[category]?.titles || GOAL_CATEGORIES.habits.titles;
+  return titles[Math.min(level - 1, titles.length - 1)];
+}
+
+// Daily task cap grows with level
+function dailyCap(level) {
+  if (level <= 2) return 3;
+  if (level <= 4) return 4;
+  if (level <= 7) return 5;
+  if (level <= 10) return 7;
+  if (level <= 14) return 9;
+  return 12;
+}
+
+// Which task tiers unlock at this level — harder tasks appear as you climb
+function tiersForLevel(level) {
+  if (level <= 1) return [1];
+  if (level <= 3) return [1, 2];
+  if (level <= 6) return [1, 2, 3];
+  return [1, 2, 3, 4];
+}
+
+// ============ TASK GENERATION ============
+function generateLocalTasks(category, count, excludeTexts, level) {
+  const allowed = tiersForLevel(level);
+  const archetypeId = state?.plan?.archetypeId;
+  const archetype = archetypeId ? (window.GOAL_ARCHETYPES || []).find(a => a.id === archetypeId) : null;
+  const source = archetype ? archetype.tasks : GOAL_CATEGORIES[category].tasks;
+  const allowedPool = source.filter(t => allowed.includes(t.tier));
+  // 1st choice: fresh tasks at current tier gate
+  let pool = allowedPool.filter(t => !excludeTexts.includes(t.t));
+  // Fallback 1: pool exhausted — allow repeats within current tiers
+  if (pool.length < count) pool = allowedPool;
+  // Fallback 2: tier pool itself too small — pull from all tiers
+  if (pool.length < count) pool = source.filter(t => !excludeTexts.includes(t.t));
+  if (pool.length < count) pool = source;
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count).map(p => ({ ...p, id: cryptoId() }));
+}
+
+// Build a personalized plan from a matched archetype (synchronous — no network)
+function buildPlanFromArchetype(arc) {
+  if (!arc) return null;
+  return {
+    archetypeId: arc.id,
+    category: arc.category,
+    levelTitles: arc.levelTitles,
+    heroClassSuggestions: arc.heroClasses,
+    aiGenerated: true,
+  };
+}
+
+// Pick starter tasks from the archetype pool for the first day
+function starterTasksFromArchetype(arc, cap) {
+  if (!arc) return null;
+  const tier1 = arc.tasks.filter(t => t.tier === 1);
+  const shuffled = [...tier1].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, cap).map(p => ({ ...p, id: cryptoId() }));
+}
+
+// Dynamic Gemini-powered task generation. Returns null to signal fallback to local.
+async function generateAiTasks(category, count, excludeTexts, level) {
+  const key = state?.geminiKey;
+  if (!key || !key.trim()) return null;
+  try {
+    const prompt = `You are generating ${count} UNIQUE daily tasks for a user whose goal category is "${category}", currently at level ${level}. Tasks must be concrete, actionable in one sitting, and hit the right difficulty (tier 1 easy ≤ tier 4 hard — pick appropriate tiers for a level ${level} player). Each task is one sentence imperative, 6-14 words. XP values: tier 1 = 15-25, tier 2 = 25-40, tier 3 = 40-60, tier 4 = 60-100.
+
+Avoid these recent tasks: ${excludeTexts.slice(0, 20).join(' | ') || '(none)'}
+
+Return ONLY valid JSON array, no commentary, no markdown fence:
+[{"task": "...", "xp": 25, "tier": 1}, ...]`;
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.9, maxOutputTokens: 800 }
+      })
+    });
+    if (!resp.ok) { console.warn('[Gemini]', resp.status); return null; }
+    const json = await resp.json();
+    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const match = text.match(/\[[\s\S]*\]/);
+    if (!match) return null;
+    const arr = JSON.parse(match[0]);
+    if (!Array.isArray(arr) || arr.length === 0) return null;
+    return arr.slice(0, count).map(t => ({
+      t: String(t.task || t.t || '').trim(),
+      xp: Math.min(120, Math.max(10, parseInt(t.xp) || 20)),
+      tier: Math.min(4, Math.max(1, parseInt(t.tier) || 1)),
+      id: cryptoId(),
+      _ai: true
+    })).filter(t => t.t);
+  } catch (e) {
+    console.warn('[Gemini] fallback:', e.message);
+    return null;
+  }
+}
+
+// Top up tasksForToday to the daily cap. Called at onboarding, day rollover, and after every completion
+// so the list never empties during active play.
+async function ensureDailyTasks() {
+  const today = todayStr();
+  if (state.dailyDate !== today) {
+    state.dailyDate = today;
+    state.tasksForToday = [];
+    state.completedToday = 0;
+    state.completedTodayXp = 0;
+  }
+  const cap = dailyCap(state.level);
+  const needed = cap - state.tasksForToday.length;
+  if (needed <= 0) return;
+  const excludeTexts = [
+    ...state.tasksForToday.map(t => t.t),
+    ...(state.completed || []).slice(-5).map(t => t.t),
+  ];
+  let newTasks = await generateAiTasks(state.category, needed, excludeTexts, state.level);
+  if (!newTasks || newTasks.length === 0) {
+    newTasks = generateLocalTasks(state.category, needed, excludeTexts, state.level);
+  }
+  state.tasksForToday.push(...newTasks);
+  saveState();
+}
+
+// ============ SOUND ============
+function initAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+}
+function playTone(freq, duration = 0.12, type = 'sine', volume = 0.15) {
+  if (!state?.settings?.soundOn) return;
+  initAudio();
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+function playComplete() {
+  playTone(880, 0.1, 'sine', 0.18);
+  setTimeout(() => playTone(1174, 0.14, 'sine', 0.15), 70);
+}
+function playLevelUp() {
+  playTone(523, 0.12, 'triangle', 0.2);
+  setTimeout(() => playTone(659, 0.12, 'triangle', 0.2), 110);
+  setTimeout(() => playTone(784, 0.12, 'triangle', 0.2), 220);
+  setTimeout(() => playTone(1047, 0.4, 'triangle', 0.22), 330);
+}
+
+// ============ ANIMATIONS ============
+function burstParticles(x, y) {
+  const accent = ACCENTS[state.settings.accent];
+  const colors = [`rgb(${accent.rgb})`, `rgb(${accent.light})`, '#fde047', '#f0f9ff'];
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (Math.PI * 2 * i) / 16 + Math.random() * 0.4;
+    const dist = 70 + Math.random() * 60;
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist - 30 + 'px');
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    p.style.background = colors[i % colors.length];
+    p.style.width = (6 + Math.random() * 6) + 'px';
+    p.style.height = p.style.width;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+}
+
+function flyXp(fromX, fromY, xp) {
+  const xpBar = document.getElementById('xp-bar-anchor');
+  if (!xpBar) return;
+  const rect = xpBar.getBoundingClientRect();
+  const toX = rect.left + rect.width / 2;
+  const toY = rect.top + rect.height / 2;
+  const el = document.createElement('div');
+  el.className = 'xp-fly';
+  el.textContent = `+${xp} XP`;
+  el.style.left = fromX + 'px';
+  el.style.top = fromY + 'px';
+  el.style.setProperty('--tx', (toX - fromX) + 'px');
+  el.style.setProperty('--ty', (toY - fromY) + 'px');
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+function screenFlash() {
+  const f = document.createElement('div');
+  f.className = 'screen-flash';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 500);
+}
+
+function applyAccent(key) {
+  const a = ACCENTS[key];
+  if (!a) return;
+  const root = document.documentElement;
+  root.style.setProperty('--accent', a.rgb);
+  root.style.setProperty('--accent-light', a.light);
+  root.style.setProperty('--accent-dark', a.dark);
+}
+
+// ============ RENDERING ============
+// render() is now PURE DISPLAY. All daily state transitions go through ensureDailyTasks.
+function render() {
+  if (state?.settings?.accent) applyAccent(state.settings.accent);
+  const app = document.getElementById('app');
+  if (!state) {
+    app.innerHTML = renderOnboarding();
+    attachOnboardingHandlers();
+    return;
+  }
+  app.innerHTML = renderDashboard();
+  attachDashboardHandlers();
+}
+
+// Single entry point for app boot: hydrate daily state, THEN render.
+// Also used by setInterval below to catch midnight rollover for a user who leaves the tab open.
+async function hydrateAndRender() {
+  if (state) await ensureDailyTasks();
+  render();
+}
+
+function renderOnboarding() {
+  return `
+    <div class="min-h-screen flex items-center justify-center px-4 py-10">
+      <div class="w-full max-w-xl fade-in">
+        <div class="text-center mb-8">
+          <div class="inline-block px-4 py-1 rounded-full bg-indigo-500/10 border accent-border font-arcade text-xs accent-text mb-5">BETA  V2</div>
+          <h1 class="text-5xl sm:text-7xl font-black mb-3 bg-gradient-to-r from-cyan-300 via-indigo-300 to-fuchsia-300 bg-clip-text text-transparent" style="font-family: var(--font-head); letter-spacing: 0.08em;">LEVELUP</h1>
+          <p class="text-slate-400 text-lg">Turn your real life into a game.<br/><span class="text-slate-500">Earn XP. Level up. Become.</span></p>
+        </div>
+
+        <div class="bg-slate-900/60 backdrop-blur border border-slate-700/50 rounded-2xl p-6 sm:p-8 glow">
+          <form id="onboarding-form" class="space-y-5">
+            <div>
+              <label class="block text-xs font-head font-bold text-slate-400 mb-2 tracking-widest uppercase">Your Name</label>
+              <input id="in-name" type="text" required maxlength="40" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-lg focus:outline-none" placeholder="e.g. Alex" />
+            </div>
+            <div>
+              <label class="block text-xs font-head font-bold text-slate-400 mb-2 tracking-widest uppercase">Age</label>
+              <input id="in-age" type="number" min="8" max="120" required class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-lg focus:outline-none" placeholder="e.g. 24" />
+            </div>
+            <div>
+              <label class="block text-xs font-head font-bold text-slate-400 mb-2 tracking-widest uppercase">What do you do?</label>
+              <input id="in-occupation" type="text" required maxlength="80" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-lg focus:outline-none" placeholder="student, nurse, designer, retired..." />
+            </div>
+            <div>
+              <label class="block text-xs font-head font-bold text-slate-400 mb-2 tracking-widest uppercase">Your Quest</label>
+              <textarea id="in-goal" required maxlength="200" rows="3" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-lg focus:outline-none resize-none" placeholder="Get stronger. Ship my first app. Learn Spanish. ..."></textarea>
+              <p class="text-xs text-slate-500 mt-1">Be specific. The sharper your goal, the better your quests.</p>
+            </div>
+
+            <button type="submit" class="w-full btn-primary text-white py-4 rounded-xl text-lg">
+              Begin  →
+            </button>
+          </form>
+
+        </div>
+
+        <p class="text-center text-xs text-slate-700 mt-6 font-arcade">POWERED BY AI · NO SIGNUP · YOUR DATA STAYS LOCAL</p>
+      </div>
+    </div>
+  `;
+}
+
+function attachOnboardingHandlers() {
+  const form = document.getElementById('onboarding-form');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('in-name').value.trim();
+    const age = parseInt(document.getElementById('in-age').value);
+    const occupation = document.getElementById('in-occupation').value.trim();
+    const goal = document.getElementById('in-goal').value.trim();
+    if (!name || !age || !occupation || !goal) return;
+
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="inline-block w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2 align-middle"></span> CRAFTING YOUR JOURNEY...';
+
+    // Match the goal against the 25 archetypes
+    const archetype = matchArchetype(goal);
+    const plan = buildPlanFromArchetype(archetype);
+    const category = archetype?.category || classifyGoal(goal);
+
+    state = {
+      name, age, occupation, goal, category,
+      plan,
+      xp: 0, level: 1,
+      tasksForToday: [],
+      completed: [],
+      dailyDate: todayStr(),
+      completedToday: 0,
+      completedTodayXp: 0,
+      streak: 0,
+      lastCompletedDate: null,
+      bossIndex: 0,
+      geminiKey: '',
+      combat: null,
+      settings: { accent: 'indigo', soundOn: true, heroClass: null },
+      created: Date.now(),
+    };
+
+    const cap = dailyCap(state.level);
+    const starters = starterTasksFromArchetype(archetype, cap);
+    if (starters && starters.length > 0) {
+      state.tasksForToday = starters;
+    } else {
+      await ensureDailyTasks();
+    }
+
+    // Simulate thinking briefly so it feels crafted
+    await new Promise(r => setTimeout(r, 700));
+    saveState();
+    render();
+  });
+}
+
+function renderDashboard() {
+  const curLevelXp = xpForLevel(state.level);
+  const nextLevelXp = xpForNextLevel(state.level);
+  const xpInLevel = state.xp - curLevelXp;
+  const xpNeeded = nextLevelXp - curLevelXp;
+  const pct = Math.min(100, (xpInLevel / xpNeeded) * 100);
+  const title = state.settings.heroClass || titleForLevel(state.category, state.level);
+  const cap = dailyCap(state.level);
+  const completedCount = state.completedToday || 0;
+  const allDone = state.tasksForToday.length === 0;  // defensive — auto-refill should prevent this
+  const categoryTag = state.category.toUpperCase();
+
+  return `
+    <div class="min-h-screen px-4 py-6 sm:py-10">
+      <div class="max-w-2xl mx-auto fade-in">
+
+        <div class="flex justify-between items-start mb-5">
+          <div>
+            <div class="font-arcade text-xs text-slate-500">${categoryTag} · LV ${state.level}${state.plan?.aiGenerated ? ' · <span class="accent-text">AI</span>' : ''}</div>
+            <h2 class="player-name mt-2">${escapeHtml(state.name)}</h2>
+            <div class="font-arcade text-xs text-slate-500 mt-2 flex gap-3 flex-wrap items-center">
+              <span>DAY <span class="accent-text">${daysActive()}</span></span>
+              ${state.streak > 0 ? `<span>STREAK <span class="streak-flame">${state.streak}</span></span>` : ''}
+              ${window.COMBAT ? `<button id="btn-boss" class="boss-pill" title="Challenge the current boss">⚔️ ${bossProgressLabel()}</button>` : ''}
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-bestiary" title="Bestiary — preview all bosses" class="text-slate-500 hover:text-amber-300 w-10 h-10 rounded-xl hover:bg-slate-800/50 transition flex items-center justify-center text-xl">📖</button>
+            <button id="btn-settings" title="Settings" class="text-slate-500 hover:text-slate-100 w-10 h-10 rounded-xl hover:bg-slate-800/50 transition flex items-center justify-center text-xl">⚙</button>
+            <button id="btn-reset" title="Reset" class="text-slate-500 hover:text-rose-400 w-10 h-10 rounded-xl hover:bg-slate-800/50 transition flex items-center justify-center text-xl">↺</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 mb-6">
+          <span class="font-arcade text-[9px] text-slate-500 mr-1">THEME</span>
+          ${Object.entries(ACCENTS).map(([key, a]) => `
+            <button class="accent-pick w-7 h-7 rounded-full transition hover:scale-110 ${state.settings.accent === key ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-900' : 'ring-1 ring-slate-700/60'}" style="background: rgb(${a.rgb})" data-accent="${key}" title="${a.name}" aria-label="Set theme to ${a.name}"></button>
+          `).join('')}
+        </div>
+
+        <div class="bg-slate-900/60 backdrop-blur border border-slate-700/50 rounded-2xl p-6 mb-6 glow">
+          <div class="flex items-center gap-5 mb-5">
+            <div class="w-24 h-24 rounded-2xl accent-grad flex items-center justify-center text-slate-900 font-black text-5xl levelup-badge font-head">
+              ${state.level}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="hero-deco">◂</span>
+                <span class="hero-title ${TITLE_FX_BY_CATEGORY[state.category] || 'fx-zen'} truncate">${escapeHtml(title)}</span>
+                <span class="hero-deco right">▸</span>
+              </div>
+              <div class="text-slate-400 text-sm truncate mt-2">${escapeHtml(state.goal)}</div>
+            </div>
+          </div>
+
+          <div id="xp-bar-anchor" class="relative">
+            <div class="h-6 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="xp-bar-fill" class="xp-fill h-full rounded-full" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex justify-between text-xs mt-2 font-arcade">
+              <span class="text-slate-400">XP ${state.xp.toLocaleString()}</span>
+              <span class="accent-text">${xpInLevel}/${xpNeeded} → LV${state.level + 1}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4 flex items-center justify-between gap-2">
+          <h3 class="font-head text-slate-300 font-bold tracking-widest text-sm">TODAY'S QUESTS</h3>
+          <div class="flex items-center gap-2">
+            <span class="count-badge">${completedCount} CLEARED · +${state.completedTodayXp || 0} XP</span>
+            <button id="btn-skip-day" title="Jump to next day — gives fresh quests" class="font-arcade text-[10px] text-slate-500 hover:text-white border border-slate-700 hover:accent-border rounded px-2 py-1 transition">SKIP ⏭</button>
+          </div>
+        </div>
+
+        <div id="task-list" class="space-y-3">
+          ${allDone ? renderRestMode() : state.tasksForToday.map(renderTask).join('')}
+        </div>
+
+        ${state.completed && state.completed.length > 0 ? `
+          <details class="mt-8">
+            <summary class="cursor-pointer text-slate-500 text-sm font-head tracking-wider hover:text-slate-300">
+              QUEST LOG (${state.completed.length})
+            </summary>
+            <div class="mt-3 space-y-1.5 text-sm">
+              ${state.completed.slice().reverse().slice(0, 20).map(c => `
+                <div class="flex justify-between items-center px-3 py-2 bg-slate-900/40 rounded-lg">
+                  <span class="text-slate-500 line-through truncate pr-3">${escapeHtml(c.t)}</span>
+                  <span class="font-arcade accent-text text-xs whitespace-nowrap">+${c.xp}</span>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        ` : ''}
+
+        <p class="text-center text-xs text-slate-700 mt-10 font-arcade">
+          STARTED ${new Date(state.created).toISOString().slice(0,10)} · ${state.completed?.length || 0} CLEARED
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+function renderRestMode() {
+  const timeLeft = formatCountdown(msUntilMidnight());
+  return `
+    <div class="bg-slate-900/50 border accent-border rounded-2xl p-8 text-center glow fade-in">
+      <div class="font-head text-3xl font-bold accent-text mb-3">DAILY CLEARED</div>
+      <div class="text-slate-400 mb-4">You've completed all ${dailyCap(state.level)} quests for today.<br/>Earned <span class="font-arcade accent-text">+${state.completedTodayXp} XP</span>. Rest. Return.</div>
+      <div class="font-arcade text-xs text-slate-500">NEXT CYCLE IN ${timeLeft}</div>
+      <button id="btn-force-day" class="mt-6 text-xs text-slate-600 hover:text-slate-400 font-head tracking-wider">[demo: force new day]</button>
+    </div>
+  `;
+}
+
+function renderTask(task) {
+  return `
+    <div class="task-card bg-slate-900/50 border border-slate-800 rounded-xl p-4 flex items-center gap-4" data-task-id="${task.id}">
+      <div class="flex-1 min-w-0">
+        <div class="text-slate-100 font-medium text-base leading-snug">${escapeHtml(task.t)}</div>
+        <div class="font-arcade text-xs accent-text mt-2">+${task.xp} XP</div>
+      </div>
+      <button class="complete-btn btn-primary text-white px-5 py-3 rounded-lg text-sm whitespace-nowrap" data-task-id="${task.id}">
+        Clear
+      </button>
+    </div>
+  `;
+}
+
+// ============ EVENT HANDLERS ============
+function attachDashboardHandlers() {
+  document.querySelectorAll('.complete-btn').forEach(btn => {
+    btn.addEventListener('click', () => completeTask(btn.dataset.taskId, btn));
+  });
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (confirm('Reset your entire journey? This cannot be undone.')) resetState();
+  });
+  document.getElementById('btn-settings').addEventListener('click', openSettings);
+  document.querySelectorAll('.accent-pick').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.settings.accent = btn.dataset.accent;
+      applyAccent(btn.dataset.accent);
+      saveState();
+      render();
+    });
+  });
+
+  const skipDay = async () => {
+    state.dailyDate = null;
+    state.tasksForToday = [];
+    state.completedToday = 0;
+    state.completedTodayXp = 0;
+    await ensureDailyTasks();
+    render();
+  };
+  const forceDayBtn = document.getElementById('btn-force-day');
+  if (forceDayBtn) forceDayBtn.addEventListener('click', skipDay);
+  const skipDayBtn = document.getElementById('btn-skip-day');
+  if (skipDayBtn) skipDayBtn.addEventListener('click', skipDay);
+
+  const bossBtn = document.getElementById('btn-boss');
+  if (bossBtn) bossBtn.addEventListener('click', openCombat);
+
+  const bstBtn = document.getElementById('btn-bestiary');
+  if (bstBtn) bstBtn.addEventListener('click', openBestiary);
+}
+
+function openBestiary() {
+  const beaten = state?.bossIndex || 0;
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 bg-black/85 backdrop-blur-sm flex items-center justify-center z-50 fade-in p-4 overflow-y-auto';
+  overlay.innerHTML = `
+    <div class="bg-slate-900 border-2 border-amber-400/40 rounded-3xl p-6 max-w-3xl w-full glow my-8">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <div class="font-arcade text-[10px] tracking-[0.3em] text-amber-300 mb-1">BESTIARY</div>
+          <h3 class="font-head text-xl font-bold text-amber-200 tracking-wider">KNOW YOUR ENEMIES</h3>
+        </div>
+        <button id="bst-close" class="text-slate-500 hover:text-slate-100 text-3xl leading-none">×</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        ${window.COMBAT.BOSSES.map((b, i) => {
+          const isDown = i < beaten;
+          const isCurrent = i === beaten;
+          const statusLabel = isDown ? 'DEFEATED' : (isCurrent ? 'CURRENT' : 'LOCKED');
+          const statusColor = isDown ? '#10b981' : (isCurrent ? '#fbbf24' : '#64748b');
+          return `
+            <div class="bg-slate-950/70 border-2 rounded-xl p-3 text-center" style="border-color:${b.accent}66">
+              <div class="font-arcade text-[9px] mb-2" style="color:${statusColor}">${statusLabel} · BOSS ${i+1}</div>
+              <div class="mx-auto mb-2" style="width:140px;height:140px;background-image:url('${b.sprite}');background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;filter:drop-shadow(0 4px 12px ${b.accent}66) ${isDown ? 'grayscale(0.7) brightness(0.6)' : ''};"></div>
+              <div class="font-head text-base font-bold mb-2" style="color:${b.accent}">${escapeHtml(b.name)}</div>
+              <div class="font-arcade text-[9px] text-slate-400 mb-2">HP ${b.hp} · ATK ${b.atk}</div>
+              <div class="text-sm text-slate-300 italic" style="min-height:60px">"${escapeHtml(b.intro)}"</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <p class="text-center font-arcade text-[9px] text-slate-600 mt-4">ONE FELL — TWO REMAIN — THE FINAL FORM WAITS</p>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.getElementById('bst-close').addEventListener('click', () => overlay.remove());
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+}
+
+async function completeTask(id, btnEl) {
+  const idx = state.tasksForToday.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  const task = state.tasksForToday[idx];
+  const oldLevel = state.level;
+
+  // Button position for animations
+  const card = btnEl.closest('.task-card');
+  const rect = card.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  // Fire effects
+  burstParticles(cx, cy);
+  flyXp(cx, cy, task.xp);
+  playComplete();
+
+  // Animate card
+  card.classList.add('task-complete');
+
+  // Update state (optimistic)
+  state.xp += task.xp;
+  state.completedToday = (state.completedToday || 0) + 1;
+  state.completedTodayXp = (state.completedTodayXp || 0) + task.xp;
+  state.tasksForToday.splice(idx, 1);
+  state.completed = state.completed || [];
+  state.completed.push({ t: task.t, xp: task.xp, at: Date.now() });
+  bumpStreak();
+
+  const newLevel = levelFromXp(state.xp);
+  const leveledUp = newLevel > oldLevel;
+  state.level = newLevel;
+
+  // Flash XP bar
+  const fill = document.getElementById('xp-bar-fill');
+  if (fill) {
+    fill.classList.add('flash');
+    setTimeout(() => fill.classList.remove('flash'), 800);
+    // Update width live
+    setTimeout(() => {
+      const curLevelXp = xpForLevel(state.level);
+      const nextLevelXp = xpForNextLevel(state.level);
+      const pct = Math.min(100, ((state.xp - curLevelXp) / (nextLevelXp - curLevelXp)) * 100);
+      fill.style.width = pct + '%';
+    }, 400);
+  }
+
+  saveState();
+  await new Promise(r => setTimeout(r, 750));
+
+  // Auto-refill tasksForToday to cap — keeps play flowing with no rest-mode interruption
+  await ensureDailyTasks();
+
+  if (leveledUp) {
+    // Bonus: 3 extra quests at the new level's tier gate, stacked on top of the refill
+    const BONUS_COUNT = 3;
+    const excludeTexts = [
+      ...state.tasksForToday.map(t => t.t),
+      ...(state.completed || []).slice(-5).map(t => t.t),
+    ];
+    const bonus = generateLocalTasks(state.category, BONUS_COUNT, excludeTexts, newLevel);
+    state.tasksForToday.push(...bonus);
+    saveState();
+    showLevelUp(newLevel);
+  } else {
+    render();
+  }
+
+  maybeTriggerCombat();
+}
+
+function showLevelUp(level) {
+  const title = state.settings.heroClass || titleForLevel(state.category, level);
+  const newCap = dailyCap(level);
+  const prevCap = dailyCap(level - 1);
+  const capBump = newCap > prevCap;
+  const BONUS_COUNT = 3;
+  playLevelUp();
+  screenFlash();
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 fade-in';
+  overlay.innerHTML = `
+    <div class="bg-slate-900 border border-amber-400/50 rounded-3xl p-10 max-w-md text-center glow mx-4 shake">
+      <div class="font-arcade text-xs tracking-[0.3em] text-amber-300 mb-4">LEVEL UP</div>
+      <div class="w-32 h-32 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center text-slate-900 font-black text-7xl levelup-badge font-head">
+        ${level}
+      </div>
+      <div class="flex items-center justify-center gap-3 mb-2">
+        <span class="hero-deco" style="font-size: 2rem;">◂</span>
+        <h2 class="hero-title ${TITLE_FX_BY_CATEGORY[state.category] || 'fx-zen'}" style="font-size: 2.5rem;">${escapeHtml(title)}</h2>
+        <span class="hero-deco right" style="font-size: 2rem;">▸</span>
+      </div>
+      <p class="text-slate-400 mb-5">Level ${level} reached. The quests sharpen.</p>
+      <p class="font-arcade text-xs accent-text mb-5">+${BONUS_COUNT} BONUS QUESTS${capBump ? ` · +${newCap - prevCap} DAILY SLOT${newCap - prevCap > 1 ? 'S' : ''}` : ''}</p>
+      <button id="btn-continue" class="btn-primary text-white px-8 py-3 rounded-xl">Continue →</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.getElementById('btn-continue').addEventListener('click', () => {
+    overlay.remove();
+    render();
+  });
+}
+
+// ============ COMBAT UI (RPG layer) ============
+function currentBossIndex() {
+  return Math.min(state?.bossIndex || 0, (window.COMBAT?.BOSSES?.length || 1) - 1);
+}
+
+function bossProgressLabel() {
+  const total = window.COMBAT.BOSSES.length;
+  const idx = state?.bossIndex || 0;
+  if (idx >= total) return `ALL ${total} BOSSES DOWN`;
+  const b = window.COMBAT.BOSSES[idx];
+  return `BOSS ${idx + 1}/${total} · ${b.name.toUpperCase()}`;
+}
+
+function openCombat() {
+  if (!state || !window.COMBAT) return;
+  if ((state.bossIndex || 0) >= window.COMBAT.BOSSES.length) {
+    // All bosses defeated — show a victory lap screen
+    const o = document.createElement('div');
+    o.className = 'fixed inset-0 bg-black/85 flex items-center justify-center z-50 fade-in p-4';
+    o.innerHTML = `<div class="bg-slate-900 border-2 border-amber-400 rounded-3xl p-8 max-w-md text-center glow"><div class="font-arcade text-xs tracking-[0.3em] text-amber-300 mb-3">ALL BOSSES DOWN</div><div class="font-head text-2xl text-amber-200 mb-5">You've beaten every shadow between you and who you want to be.</div><button id="btn-vl" class="btn-primary text-white px-8 py-3 rounded-xl">CLOSE</button></div>`;
+    document.body.appendChild(o);
+    document.getElementById('btn-vl').addEventListener('click', () => o.remove());
+    return;
+  }
+  // Resume existing combat if still active, else start fresh
+  let cs = state.combat;
+  if (!cs || cs.status !== 'active' || cs.bossIndex !== currentBossIndex()) {
+    cs = window.COMBAT.freshCombat(state, currentBossIndex());
+  } else {
+    // Refresh boss metadata (sprite path, accent, name) from current BOSSES
+    // in case the engine was updated between sessions. Keep HP state intact.
+    const freshBoss = window.COMBAT.bossForIndex(cs.bossIndex);
+    cs.boss = Object.assign({}, freshBoss, {
+      currentHp: cs.boss.currentHp,
+      maxHp: cs.boss.maxHp || freshBoss.hp
+    });
+    // Ensure new fields exist on resumed sessions
+    if (cs.bossPotions === undefined) cs.bossPotions = Infinity;
+    if (cs.bossBlocking === undefined) cs.bossBlocking = false;
+    if (cs.bossBlockCounterBuff === undefined) cs.bossBlockCounterBuff = 0;
+    if (cs.potions === undefined || cs.potions === 0) cs.potions = Infinity;
+  }
+  state.combat = cs;
+  saveState();
+  renderCombatOverlay(cs);
+}
+
+function renderCombatOverlay(cs, opts) {
+  const existing = document.getElementById('combat-overlay');
+  if (existing) existing.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'combat-overlay';
+  overlay.className = 'combat-overlay fade-in';
+  overlay.innerHTML = combatHtml(cs, opts || {});
+  document.body.appendChild(overlay);
+  attachCombatHandlers(overlay, cs, opts || {});
+}
+
+function combatHtml(cs, opts) {
+  opts = opts || {};
+  const lockActions = !!opts.lockActions;
+  const playerPct = (cs.playerHp / cs.playerMaxHp) * 100;
+  const bossPct = (cs.boss.currentHp / cs.boss.maxHp) * 100;
+  const status = cs.status;
+  const logTail = cs.log.slice(-6).map(l => `<div class="combat-log-line">${escapeHtml(l)}</div>`).join('');
+  const playerE = window.COMBAT.playerEmoji(state);
+  const bossE = cs.boss.emoji || '👹';
+  const bossAccent = cs.boss.accent || '#dc2626';
+
+  let actions;
+  if (status === 'active' && lockActions) {
+    actions = `<button class="combat-btn combat-continue-btn" data-action="continue">CONTINUE →</button><div class="combat-tip">Read the log, then continue.</div>`;
+  } else if (status === 'active') {
+    actions = `
+      <div class="combat-actions">
+        <button class="combat-btn combat-fight" data-action="fight">⚔️ FIGHT</button>
+        <button class="combat-btn combat-block" data-action="block">🛡️ BLOCK ${cs.blockCounterBuff > 0 ? `(+${50 * cs.blockCounterBuff}%)` : ''}</button>
+        <button class="combat-btn combat-potion" data-action="potion">🧪 POTION</button>
+        <button class="combat-btn combat-run" data-action="run">🏃 RUN</button>
+      </div>
+      <div class="combat-tip">Pick one — your move + boss response, then click Continue.</div>`;
+  } else {
+    actions = `
+      <div class="combat-end">
+        <div class="combat-end-label" style="color:${status === 'victory' ? '#fbbf24' : (status === 'defeat' ? '#ef4444' : '#94a3b8')}">${status.toUpperCase()}</div>
+        <button class="combat-btn combat-continue-btn" data-action="close">CONTINUE →</button>
+      </div>`;
+  }
+
+  return `
+    <div class="combat-modal">
+      <div class="combat-arena">
+        <div class="combat-side">
+          <div class="combat-sprite sprite-inline">${window.COMBAT.playerSvg(state?.settings?.accent)}</div>
+          <div class="combat-name">${escapeHtml(state.name)} · LV${cs.playerStats.level}</div>
+          <div class="combat-hp-bar"><div class="combat-hp-fill combat-hp-player" style="width:${playerPct}%"></div></div>
+          <div class="combat-hp-text">HP ${cs.playerHp}/${cs.playerMaxHp} · ATK ${cs.playerStats.atk} · DEF ${cs.playerStats.def} · CRIT ${Math.round(cs.playerStats.critChance * 100)}%</div>
+        </div>
+        <div class="combat-vs">VS</div>
+        <div class="combat-side">
+          <div class="combat-sprite" style="background-image: url('${cs.boss.sprite}')"></div>
+          <div class="combat-name" style="color:${bossAccent}">${cs.boss.name}</div>
+          <div class="combat-hp-bar"><div class="combat-hp-fill combat-hp-boss" style="width:${bossPct}%;background:linear-gradient(90deg,${bossAccent},${bossAccent}aa)"></div></div>
+          <div class="combat-hp-text">HP ${cs.boss.currentHp}/${cs.boss.maxHp} · ATK ${cs.boss.atk}</div>
+        </div>
+      </div>
+      <div class="combat-log">${logTail}</div>
+      ${actions}
+    </div>
+  `;
+}
+
+function attachCombatHandlers(overlay, cs, opts) {
+  opts = opts || {};
+  overlay.querySelectorAll('[data-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      if (action === 'close' || action === 'continue') { closeCombat(cs); return; }
+      doCombatAction(cs, action);
+    });
+  });
+}
+
+function doCombatAction(cs, action) {
+  const map = {
+    fight:  window.COMBAT.actFight,
+    block:  window.COMBAT.actBlock,
+    potion: window.COMBAT.actPotion,
+    run:    window.COMBAT.actRun
+  };
+  const fn = map[action];
+  if (!fn) return;
+  fn(cs);
+  state.combat = cs;
+  saveState();
+  if (state?.settings?.soundOn) {
+    if (cs.status === 'active') playTone(action === 'fight' ? 260 : 180, 0.08, 'square', 0.12);
+    else playTone(cs.status === 'victory' ? 880 : 180, 0.2, 'triangle', 0.18);
+  }
+  // Show result, wait for user to click Continue (no auto-close)
+  renderCombatOverlay(cs, { lockActions: true });
+}
+
+function closeCombat(cs) {
+  const overlay = document.getElementById('combat-overlay');
+  if (overlay) overlay.remove();
+  if (cs.status === 'victory') {
+    state.bossIndex = (state.bossIndex || 0) + 1;
+    state.xp += 150;
+    state.level = levelFromXp(state.xp);
+    state.combat = null;  // clear — next encounter starts fresh vs new boss
+    saveState();
+    showBossVictory(cs.boss);
+  } else if (cs.status === 'ran' || cs.status === 'defeat') {
+    state.combat = null;  // reset — next task starts a fresh encounter
+    saveState();
+    render();
+  } else {
+    // Combat still active — keep state.combat, just close modal
+    saveState();
+    render();
+  }
+}
+
+function showBossVictory(boss) {
+  const bossAccent = boss.accent || '#fbbf24';
+  const bossE = boss.emoji || '👹';
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 bg-black/85 flex items-center justify-center z-50 fade-in p-4';
+  overlay.innerHTML = `
+    <div class="bg-slate-900 border-2 rounded-3xl p-8 max-w-md text-center glow mx-4" style="border-color:${bossAccent}">
+      <div class="font-arcade text-xs tracking-[0.3em] text-amber-300 mb-3">VICTORY</div>
+      <div class="font-head text-3xl font-bold mb-4" style="color:${bossAccent}">${escapeHtml(boss.name)} DEFEATED</div>
+      <div class="text-7xl mb-4" style="filter: grayscale(1) opacity(0.5)">${bossE}</div>
+      <p class="text-slate-300 italic mb-5">"${escapeHtml(boss.victory)}"</p>
+      <p class="font-arcade text-xs accent-text mb-5">+150 BONUS XP</p>
+      <button id="btn-victory-close" class="btn-primary text-white px-8 py-3 rounded-xl">CONTINUE →</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.getElementById('btn-victory-close').addEventListener('click', () => {
+    overlay.remove();
+    render();
+  });
+  playLevelUp();
+  screenFlash();
+}
+
+function maybeTriggerCombat() {
+  if (!state || !window.COMBAT) return;
+  if ((state.bossIndex || 0) >= window.COMBAT.BOSSES.length) return;
+  if (document.getElementById('combat-overlay')) return;
+  if (document.getElementById('btn-continue')) return;  // level-up modal open
+  // Combat triggers after EVERY task completion — user always gets the 4-action choice
+  setTimeout(() => openCombat(), 900);
+}
+
+// ============ SETTINGS MODAL ============
+function openSettings() {
+  const classChoices = state.plan?.heroClassSuggestions || CLASS_OPTIONS[state.category] || [];
+  const defaultTitle = titleForLevel(state.category, state.level);
+  const overlay = document.createElement('div');
+  overlay.className = 'fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 fade-in p-4';
+  overlay.innerHTML = `
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-md w-full">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-head text-lg font-bold tracking-widest">SETTINGS</h3>
+        <button id="s-close" class="text-slate-500 hover:text-slate-100 text-2xl leading-none">×</button>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-xs font-head text-slate-400 mb-2 tracking-wider">ACCENT</label>
+        <div class="flex gap-2 flex-wrap">
+          ${Object.entries(ACCENTS).map(([key, a]) => `
+            <div class="flex flex-col items-center gap-1">
+              <div class="swatch ${state.settings.accent === key ? 'active' : ''}" data-accent="${key}" style="background: rgb(${a.rgb})"></div>
+              <span class="font-arcade text-[8px] text-slate-500">${a.name.toUpperCase()}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-xs font-head text-slate-400 mb-2 tracking-wider">HERO CLASS</label>
+        <div class="flex gap-2 flex-wrap">
+          <button class="class-pick px-3 py-2 rounded-lg border ${!state.settings.heroClass ? 'border-indigo-400 bg-indigo-500/20' : 'border-slate-700 bg-slate-800'} font-head text-xs tracking-wider" data-class="">AUTO (${defaultTitle.toUpperCase()})</button>
+          ${classChoices.map(c => `
+            <button class="class-pick px-3 py-2 rounded-lg border ${state.settings.heroClass === c ? 'border-indigo-400 bg-indigo-500/20' : 'border-slate-700 bg-slate-800'} font-head text-xs tracking-wider" data-class="${c}">${c.toUpperCase()}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-xs font-head text-slate-400 tracking-wider">SOUND FX</span>
+          <button id="s-sound" class="w-14 h-7 rounded-full ${state.settings.soundOn ? 'accent-bg' : 'bg-slate-700'} relative transition">
+            <span class="absolute top-0.5 ${state.settings.soundOn ? 'right-0.5' : 'left-0.5'} w-6 h-6 bg-white rounded-full transition-all"></span>
+          </button>
+        </label>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-xs font-head text-slate-400 mb-2 tracking-wider">GEMINI API KEY (optional)</label>
+        <input id="s-gemini" type="password" placeholder="AIza... (leave blank for archetype tasks)" value="${escapeHtml(state.geminiKey || '')}" class="w-full bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none" autocomplete="off" />
+        <p class="text-[10px] text-slate-500 mt-1">With a key, Gemini generates fresh daily quests. Without one, 300+ archetype tasks run offline. Stored locally only.</p>
+      </div>
+
+      <button id="s-save" class="w-full btn-primary text-white py-3 rounded-xl">SAVE</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.querySelector('#s-close').addEventListener('click', () => overlay.remove());
+  overlay.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', () => {
+      overlay.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      sw.classList.add('active');
+      state.settings.accent = sw.dataset.accent;
+      applyAccent(sw.dataset.accent);
+    });
+  });
+  overlay.querySelectorAll('.class-pick').forEach(btn => {
+    btn.addEventListener('click', () => {
+      overlay.querySelectorAll('.class-pick').forEach(b => {
+        b.classList.remove('border-indigo-400', 'bg-indigo-500/20');
+        b.classList.add('border-slate-700', 'bg-slate-800');
+      });
+      btn.classList.remove('border-slate-700', 'bg-slate-800');
+      btn.classList.add('border-indigo-400', 'bg-indigo-500/20');
+      state.settings.heroClass = btn.dataset.class || null;
+    });
+  });
+  overlay.querySelector('#s-sound').addEventListener('click', (e) => {
+    state.settings.soundOn = !state.settings.soundOn;
+    const btn = e.currentTarget;
+    const dot = btn.querySelector('span');
+    if (state.settings.soundOn) {
+      btn.classList.add('accent-bg');
+      btn.classList.remove('bg-slate-700');
+      dot.classList.remove('left-0.5');
+      dot.classList.add('right-0.5');
+      playTone(880, 0.08);
+    } else {
+      btn.classList.remove('accent-bg');
+      btn.classList.add('bg-slate-700');
+      dot.classList.remove('right-0.5');
+      dot.classList.add('left-0.5');
+    }
+  });
+  overlay.querySelector('#s-save').addEventListener('click', () => {
+    const geminiInput = overlay.querySelector('#s-gemini');
+    if (geminiInput) state.geminiKey = geminiInput.value.trim();
+    saveState();
+    overlay.remove();
+    render();
+  });
+}
+
+// ============ GO ============
+hydrateAndRender();
+// Catch midnight rollover for users who leave the tab open — check every 60s
+setInterval(() => { if (state && state.dailyDate !== todayStr()) hydrateAndRender(); }, 60000);
+</script>
+</body>
+</html>

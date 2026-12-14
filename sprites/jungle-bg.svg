@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" shape-rendering="crispEdges" preserveAspectRatio="xMidYMid slice">
+  <!-- Base sky / canopy wash (teal gradient stepped) -->
+  <rect x="0"  y="0"  width="96" height="4"  fill="#0e4858"/>
+  <rect x="0"  y="4"  width="96" height="4"  fill="#135c6b"/>
+  <rect x="0"  y="8"  width="96" height="4"  fill="#167687"/>
+  <rect x="0"  y="12" width="96" height="4"  fill="#1b8a9c"/>
+  <rect x="0"  y="16" width="96" height="2"  fill="#1e9eb3"/>
+
+  <!-- Vertical god-ray strips (cyan) through canopy -->
+  <rect x="14" y="0"  width="2" height="38" fill="#a7f3d0" opacity="0.10"/>
+  <rect x="26" y="0"  width="3" height="42" fill="#a7f3d0" opacity="0.12"/>
+  <rect x="42" y="0"  width="2" height="45" fill="#a7f3d0" opacity="0.10"/>
+  <rect x="58" y="0"  width="3" height="42" fill="#a7f3d0" opacity="0.12"/>
+  <rect x="74" y="0"  width="2" height="38" fill="#a7f3d0" opacity="0.10"/>
+
+  <!-- Back canopy darker teal blobs (full width top) -->
+  <rect x="0"  y="0"  width="96" height="8"  fill="#064e3b"/>
+  <rect x="0"  y="8"  width="22" height="8"  fill="#064e3b"/>
+  <rect x="74" y="8"  width="22" height="8"  fill="#064e3b"/>
+  <rect x="0"  y="16" width="14" height="6"  fill="#064e3b"/>
+  <rect x="82" y="16" width="14" height="6"  fill="#064e3b"/>
+
+  <!-- Yellow-green leaf clusters (top) matching ref 3 -->
+  <rect x="2"  y="0"  width="4" height="2" fill="#bef264"/>
+  <rect x="0"  y="2"  width="7" height="3" fill="#bef264"/>
+  <rect x="7"  y="0"  width="3" height="3" fill="#a3e635"/>
+  <rect x="10" y="1"  width="4" height="2" fill="#d9f99d"/>
+  <rect x="16" y="0"  width="4" height="3" fill="#bef264"/>
+  <rect x="20" y="1"  width="5" height="2" fill="#a3e635"/>
+  <rect x="26" y="0"  width="6" height="2" fill="#d9f99d"/>
+  <rect x="34" y="0"  width="4" height="3" fill="#bef264"/>
+  <rect x="40" y="1"  width="5" height="2" fill="#a3e635"/>
+  <rect x="48" y="0"  width="4" height="3" fill="#d9f99d"/>
+  <rect x="54" y="0"  width="5" height="2" fill="#bef264"/>
+  <rect x="60" y="1"  width="6" height="2" fill="#a3e635"/>
+  <rect x="68" y="0"  width="4" height="3" fill="#d9f99d"/>
+  <rect x="74" y="1"  width="4" height="2" fill="#bef264"/>
+  <rect x="80" y="0"  width="5" height="3" fill="#a3e635"/>
+  <rect x="86" y="1"  width="6" height="2" fill="#d9f99d"/>
+  <rect x="92" y="0"  width="4" height="3" fill="#bef264"/>
+
+  <!-- Second row leaf clusters -->
+  <rect x="0"  y="5"  width="4" height="3" fill="#a3e635"/>
+  <rect x="4"  y="5"  width="3" height="2" fill="#d9f99d"/>
+  <rect x="9"  y="4"  width="4" height="2" fill="#bef264"/>
+  <rect x="14" y="5"  width="5" height="3" fill="#a3e635"/>
+  <rect x="20" y="4"  width="4" height="3" fill="#d9f99d"/>
+  <rect x="24" y="5"  width="4" height="2" fill="#bef264"/>
+  <rect x="30" y="4"  width="5" height="3" fill="#a3e635"/>
+  <rect x="36" y="5"  width="4" height="2" fill="#d9f99d"/>
+  <rect x="42" y="4"  width="5" height="3" fill="#bef264"/>
+  <rect x="48" y="5"  width="4" height="2" fill="#a3e635"/>
+  <rect x="54" y="4"  width="5" height="3" fill="#d9f99d"/>
+  <rect x="60" y="5"  width="4" height="2" fill="#bef264"/>
+  <rect x="66" y="4"  width="5" height="3" fill="#a3e635"/>
+  <rect x="72" y="5"  width="4" height="2" fill="#d9f99d"/>
+  <rect x="78" y="4"  width="5" height="3" fill="#bef264"/>
+  <rect x="84" y="5"  width="4" height="2" fill="#a3e635"/>
+  <rect x="90" y="4"  width="6" height="3" fill="#d9f99d"/>
+
+  <!-- Dark teal between-leaf shadows -->
+  <rect x="3"  y="4"  width="1" height="1" fill="#065f46"/>
+  <rect x="12" y="3"  width="2" height="1" fill="#065f46"/>
+  <rect x="25" y="4"  width="1" height="1" fill="#065f46"/>
+  <rect x="38" y="3"  width="2" height="1" fill="#065f46"/>
+  <rect x="51" y="4"  width="1" height="1" fill="#065f46"/>
+  <rect x="64" y="3"  width="2" height="1" fill="#065f46"/>
+  <rect x="77" y="4"  width="1" height="1" fill="#065f46"/>
+  <rect x="90" y="3"  width="2" height="1" fill="#065f46"/>
+
+  <!-- Side canopy extending down corners -->
+  <rect x="0"  y="8"  width="4" height="14" fill="#064e3b"/>
+  <rect x="4"  y="8"  width="3" height="12" fill="#047857"/>
+  <rect x="7"  y="10" width="3" height="10" fill="#065f46"/>
+  <rect x="86" y="8"  width="4" height="14" fill="#064e3b"/>
+  <rect x="89" y="8"  width="3" height="12" fill="#047857"/>
+  <rect x="92" y="10" width="4" height="10" fill="#065f46"/>
+
+  <!-- Leaf highlights on side canopy -->
+  <rect x="2"  y="10" width="2" height="2" fill="#bef264"/>
+  <rect x="4"  y="12" width="3" height="2" fill="#a3e635"/>
+  <rect x="2"  y="16" width="3" height="2" fill="#d9f99d"/>
+  <rect x="88" y="10" width="2" height="2" fill="#bef264"/>
+  <rect x="91" y="13" width="3" height="2" fill="#a3e635"/>
+  <rect x="89" y="16" width="3" height="2" fill="#d9f99d"/>
+
+  <!-- Hanging vines -->
+  <rect x="8"  y="18" width="1" height="18" fill="#115e59"/>
+  <rect x="16" y="16" width="1" height="14" fill="#115e59"/>
+  <rect x="79" y="18" width="1" height="18" fill="#115e59"/>
+  <rect x="87" y="16" width="1" height="14" fill="#115e59"/>
+  <!-- Vine leaf tips -->
+  <rect x="7"  y="36" width="3" height="2" fill="#bef264"/>
+  <rect x="15" y="30" width="3" height="2" fill="#d9f99d"/>
+  <rect x="78" y="36" width="3" height="2" fill="#bef264"/>
+  <rect x="86" y="30" width="3" height="2" fill="#d9f99d"/>
+
+  <!-- Giant central tree trunk -->
+  <rect x="38" y="18" width="20" height="30" fill="#115e59"/>
+  <rect x="38" y="18" width="20" height="2"  fill="#0f766e"/>
+  <rect x="38" y="18" width="2"  height="30" fill="#0d9488"/>
+  <rect x="56" y="18" width="2"  height="30" fill="#134e4a"/>
+  <!-- Trunk shadow stripes -->
+  <rect x="40" y="18" width="2"  height="30" fill="#134e4a"/>
+  <rect x="48" y="18" width="1"  height="30" fill="#134e4a"/>
+  <rect x="53" y="18" width="2"  height="30" fill="#134e4a"/>
+  <!-- Trunk highlights (sun hitting left side) -->
+  <rect x="42" y="18" width="1"  height="30" fill="#2dd4bf" opacity="0.7"/>
+  <rect x="45" y="18" width="2"  height="30" fill="#5eead4" opacity="0.5"/>
+  <!-- Tree knots -->
+  <rect x="42" y="28" width="3"  height="2" fill="#042f2e"/>
+  <rect x="50" y="36" width="2"  height="2" fill="#042f2e"/>
+
+  <!-- Canopy over central tree (big yellow-green mass) -->
+  <rect x="30" y="10" width="36" height="8"  fill="#064e3b"/>
+  <rect x="34" y="8"  width="28" height="2"  fill="#064e3b"/>
+  <rect x="38" y="6"  width="20" height="2"  fill="#064e3b"/>
+  <rect x="42" y="4"  width="12" height="2"  fill="#064e3b"/>
+
+  <!-- Canopy leaf highlights (overlay the dark mass) -->
+  <rect x="32" y="12" width="4" height="2" fill="#bef264"/>
+  <rect x="36" y="10" width="5" height="2" fill="#d9f99d"/>
+  <rect x="42" y="8"  width="4" height="2" fill="#bef264"/>
+  <rect x="46" y="6"  width="4" height="2" fill="#a3e635"/>
+  <rect x="50" y="8"  width="4" height="2" fill="#d9f99d"/>
+  <rect x="54" y="10" width="4" height="2" fill="#bef264"/>
+  <rect x="58" y="12" width="4" height="2" fill="#a3e635"/>
+  <rect x="62" y="10" width="2" height="2" fill="#d9f99d"/>
+  <rect x="38" y="12" width="2" height="2" fill="#a3e635"/>
+  <rect x="44" y="12" width="3" height="2" fill="#d9f99d"/>
+  <rect x="50" y="12" width="3" height="2" fill="#bef264"/>
+  <rect x="55" y="12" width="2" height="2" fill="#a3e635"/>
+
+  <!-- Stone pedestal (bottom center) -->
+  <rect x="38" y="48" width="20" height="5"  fill="#64748b"/>
+  <rect x="38" y="48" width="20" height="1"  fill="#94a3b8"/>
+  <rect x="38" y="52" width="20" height="1"  fill="#334155"/>
+  <rect x="34" y="53" width="28" height="4"  fill="#475569"/>
+  <rect x="34" y="53" width="28" height="1"  fill="#64748b"/>
+  <rect x="30" y="56" width="36" height="3"  fill="#334155"/>
+  <!-- Pedestal cracks -->
+  <rect x="44" y="50" width="1"  height="2"  fill="#334155"/>
+  <rect x="52" y="49" width="1"  height="3"  fill="#334155"/>
+
+  <!-- Sword in stone -->
+  <rect x="47" y="30" width="2"  height="18" fill="#e5e7eb"/>
+  <rect x="47" y="30" width="1"  height="18" fill="#f8fafc"/>
+  <rect x="48" y="30" width="1"  height="18" fill="#94a3b8"/>
+  <rect x="47" y="30" width="2"  height="1"  fill="#fbbf24"/>
+  <!-- Crossguard -->
+  <rect x="44" y="40" width="8"  height="1"  fill="#fbbf24"/>
+  <rect x="43" y="40" width="1"  height="1"  fill="#f59e0b"/>
+  <rect x="52" y="40" width="1"  height="1"  fill="#f59e0b"/>
+  <!-- Grip -->
+  <rect x="47" y="41" width="2"  height="3"  fill="#78350f"/>
+  <rect x="47" y="41" width="1"  height="3"  fill="#92400e"/>
+  <!-- Pommel -->
+  <rect x="46" y="44" width="4"  height="1"  fill="#fbbf24"/>
+  <rect x="47" y="45" width="2"  height="1"  fill="#f59e0b"/>
+
+  <!-- Ground / dark forest floor -->
+  <rect x="0"  y="59" width="96" height="5"  fill="#0f172a"/>
+  <rect x="0"  y="59" width="96" height="1"  fill="#115e59"/>
+  <!-- Grass tufts on ground -->
+  <rect x="6"  y="58" width="2"  height="1"  fill="#15803d"/>
+  <rect x="18" y="58" width="3"  height="1"  fill="#15803d"/>
+  <rect x="28" y="58" width="2"  height="1"  fill="#15803d"/>
+  <rect x="68" y="58" width="2"  height="1"  fill="#15803d"/>
+  <rect x="78" y="58" width="3"  height="1"  fill="#15803d"/>
+  <rect x="88" y="58" width="2"  height="1"  fill="#15803d"/>
+
+  <!-- Foreground ruins / blocks (left) -->
+  <rect x="0"  y="48" width="6"  height="16" fill="#334155"/>
+  <rect x="0"  y="48" width="6"  height="1"  fill="#475569"/>
+  <rect x="6"  y="52" width="4"  height="12" fill="#334155"/>
+  <rect x="6"  y="52" width="4"  height="1"  fill="#475569"/>
+  <rect x="2"  y="52" width="2"  height="1"  fill="#1e293b"/>
+
+  <!-- Foreground ruins (right) -->
+  <rect x="90" y="48" width="6"  height="16" fill="#334155"/>
+  <rect x="90" y="48" width="6"  height="1"  fill="#475569"/>
+  <rect x="86" y="52" width="4"  height="12" fill="#334155"/>
+  <rect x="86" y="52" width="4"  height="1"  fill="#475569"/>
+  <rect x="92" y="52" width="2"  height="1"  fill="#1e293b"/>
+
+  <!-- Dark bushes bottom corners -->
+  <rect x="8"  y="54" width="6"  height="5"  fill="#042f2e"/>
+  <rect x="10" y="52" width="4"  height="3"  fill="#064e3b"/>
+  <rect x="82" y="54" width="6"  height="5"  fill="#042f2e"/>
+  <rect x="82" y="52" width="4"  height="3"  fill="#064e3b"/>
+
+  <!-- Bush leaf highlights -->
+  <rect x="10" y="53" width="2"  height="1"  fill="#a3e635"/>
+  <rect x="12" y="55" width="2"  height="1"  fill="#bef264"/>
+  <rect x="83" y="53" width="2"  height="1"  fill="#a3e635"/>
+  <rect x="84" y="55" width="2"  height="1"  fill="#bef264"/>
+
+  <!-- Small blue/yellow fireflies scattered -->
+  <rect x="20" y="30" width="1" height="1" fill="#fde047"/>
+  <rect x="70" y="32" width="1" height="1" fill="#fde047"/>
+  <rect x="32" y="38" width="1" height="1" fill="#67e8f9"/>
+  <rect x="62" y="40" width="1" height="1" fill="#67e8f9"/>
+  <rect x="22" y="44" width="1" height="1" fill="#fde047"/>
+  <rect x="72" y="46" width="1" height="1" fill="#fde047"/>
+</svg>
