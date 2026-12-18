@@ -306,7 +306,7 @@
   }
   .combat-side { text-align: center; }
   .combat-sprite {
-    width: 192px; height: 192px;
+    width: 200px; height: 200px;  /* 40px sprite grid x 5 = same 5px art-pixel as the background */
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -426,7 +426,7 @@
     color: white;
   }
   @media (max-width: 540px) {
-    .combat-sprite { width: 128px; height: 128px; }
+    .combat-sprite { width: 160px; height: 160px; }
     .combat-modal { padding: 1rem; }
     .combat-actions { grid-template-columns: 1fr; }
   }
@@ -667,17 +667,26 @@ function loadState() {
   } catch (e) {}
   return null;
 }
-function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function saveState() {
+  // localStorage can throw (private mode, quota full, blocked storage). Don't let that
+  // break the click handlers that call this — the game keeps working for the session.
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { console.warn('[LevelUp] could not save progress:', e.message); }
+}
 function resetState() { localStorage.removeItem(STORAGE_KEY); state = null; render(); }
 
 // ============ UTILITIES ============
 function cryptoId() { return Math.random().toString(36).slice(2, 10); }
-function todayStr() {
-  const d = new Date();
+// Local calendar date as YYYY-MM-DD (toISOString() would give the UTC date, which is
+// yesterday/tomorrow for part of the day in most time zones).
+function localDateStr(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;  // local date, matches msUntilMidnight() local rollover
+  return `${y}-${m}-${day}`;
+}
+function todayStr() {
+  return localDateStr(new Date());  // local date, matches msUntilMidnight() local rollover
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1184,7 +1193,7 @@ function renderDashboard() {
         ` : ''}
 
         <p class="text-center text-xs text-slate-700 mt-10 font-arcade">
-          STARTED ${new Date(state.created).toISOString().slice(0,10)} · ${state.completed?.length || 0} CLEARED
+          STARTED ${localDateStr(new Date(state.created))} · ${state.completed?.length || 0} CLEARED
         </p>
       </div>
     </div>
@@ -1255,6 +1264,17 @@ function attachDashboardHandlers() {
   if (bstBtn) bstBtn.addEventListener('click', openBestiary);
 }
 
+// The footer used to say "ONE FELL — TWO REMAIN" no matter how many bosses were beaten.
+function bestiaryFooter(beaten, total) {
+  const words = ['NONE', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
+  const n = Math.min(beaten, total);
+  const left = total - n;
+  if (left <= 0) return 'EVERY SHADOW HAS FALLEN';
+  const fell = n === 0 ? 'NONE FELL' : `${words[n] || n} FELL`;
+  const remain = left === 1 ? 'THE FINAL FORM WAITS' : `${words[left] || left} REMAIN`;
+  return `${fell} — ${remain}`;
+}
+
 function openBestiary() {
   const beaten = state?.bossIndex || 0;
   const overlay = document.createElement('div');
@@ -1277,7 +1297,7 @@ function openBestiary() {
           return `
             <div class="bg-slate-950/70 border-2 rounded-xl p-3 text-center" style="border-color:${b.accent}66">
               <div class="font-arcade text-[9px] mb-2" style="color:${statusColor}">${statusLabel} · BOSS ${i+1}</div>
-              <div class="mx-auto mb-2" style="width:140px;height:140px;background-image:url('${b.sprite}');background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;filter:drop-shadow(0 4px 12px ${b.accent}66) ${isDown ? 'grayscale(0.7) brightness(0.6)' : ''};"></div>
+              <div class="mx-auto mb-2" style="width:160px;height:160px;background-image:url('${b.sprite}');background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated;filter:drop-shadow(0 4px 12px ${b.accent}66) ${isDown ? 'grayscale(0.7) brightness(0.6)' : ''};"></div>
               <div class="font-head text-base font-bold mb-2" style="color:${b.accent}">${escapeHtml(b.name)}</div>
               <div class="font-arcade text-[9px] text-slate-400 mb-2">HP ${b.hp} · ATK ${b.atk}</div>
               <div class="text-sm text-slate-300 italic" style="min-height:60px">"${escapeHtml(b.intro)}"</div>
@@ -1285,7 +1305,7 @@ function openBestiary() {
           `;
         }).join('')}
       </div>
-      <p class="text-center font-arcade text-[9px] text-slate-600 mt-4">ONE FELL — TWO REMAIN — THE FINAL FORM WAITS</p>
+      <p class="text-center font-arcade text-[9px] text-slate-600 mt-4">${bestiaryFooter(beaten, window.COMBAT.BOSSES.length)}</p>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -1347,15 +1367,7 @@ async function completeTask(id, btnEl) {
   await ensureDailyTasks();
 
   if (leveledUp) {
-    // Bonus: 3 extra quests at the new level's tier gate, stacked on top of the refill
-    const BONUS_COUNT = 3;
-    const excludeTexts = [
-      ...state.tasksForToday.map(t => t.t),
-      ...(state.completed || []).slice(-5).map(t => t.t),
-    ];
-    const bonus = generateLocalTasks(state.category, BONUS_COUNT, excludeTexts, newLevel);
-    state.tasksForToday.push(...bonus);
-    saveState();
+    grantLevelBonus(newLevel);
     showLevelUp(newLevel);
   } else {
     render();
@@ -1364,12 +1376,25 @@ async function completeTask(id, btnEl) {
   maybeTriggerCombat();
 }
 
+// Bonus on level-up: 3 extra quests at the new level's tier gate, stacked on top of the refill.
+// Shared by task completion and boss victory so both level-up paths behave the same.
+const LEVEL_BONUS_COUNT = 3;
+function grantLevelBonus(level) {
+  const excludeTexts = [
+    ...state.tasksForToday.map(t => t.t),
+    ...(state.completed || []).slice(-5).map(t => t.t),
+  ];
+  const bonus = generateLocalTasks(state.category, LEVEL_BONUS_COUNT, excludeTexts, level);
+  state.tasksForToday.push(...bonus);
+  saveState();
+}
+
 function showLevelUp(level) {
   const title = state.settings.heroClass || titleForLevel(state.category, level);
   const newCap = dailyCap(level);
   const prevCap = dailyCap(level - 1);
   const capBump = newCap > prevCap;
-  const BONUS_COUNT = 3;
+  const BONUS_COUNT = LEVEL_BONUS_COUNT;
   playLevelUp();
   screenFlash();
   const overlay = document.createElement('div');
@@ -1433,8 +1458,8 @@ function openCombat() {
       currentHp: cs.boss.currentHp,
       maxHp: cs.boss.maxHp || freshBoss.hp
     });
-    // Ensure new fields exist on resumed sessions
-    if (cs.bossPotions === undefined) cs.bossPotions = Infinity;
+    // Ensure new fields exist on resumed sessions. (bossPotions is normalised inside
+    // COMBAT.bossTurn: Infinity saved through JSON comes back as null.)
     if (cs.bossBlocking === undefined) cs.bossBlocking = false;
     if (cs.bossBlockCounterBuff === undefined) cs.bossBlockCounterBuff = 0;
     if (cs.potions === undefined || cs.potions === 0) cs.potions = Infinity;
@@ -1544,12 +1569,14 @@ function closeCombat(cs) {
   const overlay = document.getElementById('combat-overlay');
   if (overlay) overlay.remove();
   if (cs.status === 'victory') {
+    const oldLevel = state.level;
     state.bossIndex = (state.bossIndex || 0) + 1;
     state.xp += 150;
     state.level = levelFromXp(state.xp);
     state.combat = null;  // clear — next encounter starts fresh vs new boss
     saveState();
-    showBossVictory(cs.boss);
+    // The boss bonus XP can push you over a level — celebrate it like any other level-up
+    showBossVictory(cs.boss, state.level > oldLevel ? state.level : 0);
   } else if (cs.status === 'ran' || cs.status === 'defeat') {
     state.combat = null;  // reset — next task starts a fresh encounter
     saveState();
@@ -1561,7 +1588,7 @@ function closeCombat(cs) {
   }
 }
 
-function showBossVictory(boss) {
+function showBossVictory(boss, newLevel) {
   const bossAccent = boss.accent || '#fbbf24';
   const bossE = boss.emoji || '👹';
   const overlay = document.createElement('div');
@@ -1577,9 +1604,15 @@ function showBossVictory(boss) {
     </div>
   `;
   document.body.appendChild(overlay);
-  document.getElementById('btn-victory-close').addEventListener('click', () => {
+  document.getElementById('btn-victory-close').addEventListener('click', async () => {
     overlay.remove();
-    render();
+    if (newLevel) {
+      await ensureDailyTasks();   // pick up any daily-slot increase from the new level
+      grantLevelBonus(newLevel);
+      showLevelUp(newLevel);
+    } else {
+      render();
+    }
   });
   playLevelUp();
   screenFlash();
